@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { fetchPoilus, fetchPoiluById, type Poilu } from "../../lib/poilus";
+import { Markdown } from "../../components/markdown";
 
 export const Route = createFileRoute("/poilus/$id")({
   head: () => ({
@@ -159,9 +160,9 @@ function PoiluDetailPage() {
             <h1 className="font-display text-5xl leading-tight font-semibold tracking-tight">
               {poilu.nom}
             </h1>
-            <p className="mt-6 text-lg text-foreground/80 text-pretty max-w-[50ch]">
-              {poilu.resume}
-            </p>
+            <div className="mt-6 text-lg text-foreground/80 text-pretty max-w-[50ch] [&_h3]:text-base">
+              <Markdown text={poilu.resume} />
+            </div>
 
             {poilu.tags.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2">
@@ -209,9 +210,9 @@ function PoiluDetailPage() {
               <h2 className="font-display text-2xl font-semibold tracking-tight">
                 {section[0]}
               </h2>
-              <p className="mt-4 text-lg leading-relaxed text-foreground/85">
-                {section[1]}
-              </p>
+              <div className="mt-4 text-lg leading-relaxed text-foreground/85">
+                <Markdown text={section[1]} />
+              </div>
             </div>
           ))}
 
@@ -224,7 +225,9 @@ function PoiluDetailPage() {
                 {poilu.glossaire.map((item, idx) => (
                   <div key={idx}>
                     <p className="font-semibold text-foreground">{item[0]}</p>
-                    <p className="mt-1 text-sm text-foreground/75">{item[1]}</p>
+                    <div className="mt-1 text-sm text-foreground/75">
+                      <Markdown text={item[1]} />
+                    </div>
                   </div>
                 ))}
               </div>
