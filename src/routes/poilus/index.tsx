@@ -53,7 +53,7 @@ function PoiluCard({ poilu }: { poilu: Poilu }) {
       <div className="h-48 w-full overflow-hidden bg-muted">
         {poilu.photo ? (
           <img
-            src={poilu.photo}
+            src={poilu.photo.startsWith("/") ? poilu.photo : `/${poilu.photo}`}
             alt={`Portrait de ${poilu.nom}`}
             className="h-full w-full object-cover grayscale sepia-[.25] transition-all group-hover:grayscale-0"
           />

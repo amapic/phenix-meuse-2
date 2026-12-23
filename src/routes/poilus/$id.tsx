@@ -100,8 +100,12 @@ function PoiluDetailPage() {
   const yearOfDeath = poilu.deces.split("-")[0];
   const yearOfBirth = poilu.naissance?.toString() ?? "—";
 
-  // Portrait : photo de l'API, sinon photo de la galerie du soldat si elle existe
-  const portraitUrl = poilu.photo || findPortraitUrl(poilu);
+  // Portrait : photo de l'API, sinon photo de la galerie du soldat si elle existe.
+  // L'API renvoie un chemin relatif ("images/...") : on préfixe d'un "/".
+  const withLeadingSlash = (path: string) => (path.startsWith("/") ? path : `/${path}`);
+  const portraitUrl = poilu.photo
+    ? withLeadingSlash(poilu.photo)
+    : findPortraitUrl(poilu);
 
   // La base duplique parfois la bio : resume identique (ou contenu) dans une
   // section. On affiche alors une seule fois le plus complet des deux —
@@ -293,7 +297,11 @@ function PoiluDetailPage() {
               >
                 <div className="h-32 w-full overflow-hidden bg-muted">
                   {(() => {
-                    const url = other.photo || findPortraitUrl(other);
+                    const url = other.photo
+                      ? other.photo.startsWith("/")
+                        ? other.photo
+                        : `/${other.photo}`
+                      : findPortraitUrl(other);
                     return url ? (
                       <img
                         src={url}
