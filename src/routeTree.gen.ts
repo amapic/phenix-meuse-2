@@ -15,7 +15,6 @@ import { Route as ApiIndexRouteImport } from './routes/api/index'
 import { Route as ApiTableRouteImport } from './routes/api/$table'
 import { Route as PoilusIndexRouteImport } from './routes/poilus/index'
 import { Route as PoilusIdRouteImport } from './routes/poilus/$id'
-import { Route as ImagesNecropolesCommuneFolderCategoryFileRouteImport } from './routes/images/necropoles/$commune/$folder/$category/$file'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,12 +46,6 @@ const PoilusIdRoute = PoilusIdRouteImport.update({
   path: '/poilus/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ImagesNecropolesCommuneFolderCategoryFileRoute =
-  ImagesNecropolesCommuneFolderCategoryFileRouteImport.update({
-    id: '/images/necropoles/$commune/$folder/$category/$file',
-    path: '/images/necropoles/$commune/$folder/$category/$file',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,7 +54,6 @@ export interface FileRoutesByFullPath {
   '/poilus/$id': typeof PoilusIdRoute
   '/api/': typeof ApiIndexRoute
   '/poilus/': typeof PoilusIndexRoute
-  '/images/necropoles/$commune/$folder/$category/$file': typeof ImagesNecropolesCommuneFolderCategoryFileRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,7 +62,6 @@ export interface FileRoutesByTo {
   '/poilus/$id': typeof PoilusIdRoute
   '/api': typeof ApiIndexRoute
   '/poilus': typeof PoilusIndexRoute
-  '/images/necropoles/$commune/$folder/$category/$file': typeof ImagesNecropolesCommuneFolderCategoryFileRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,27 +71,13 @@ export interface FileRoutesById {
   '/poilus/$id': typeof PoilusIdRoute
   '/api/': typeof ApiIndexRoute
   '/poilus/': typeof PoilusIndexRoute
-  '/images/necropoles/$commune/$folder/$category/$file': typeof ImagesNecropolesCommuneFolderCategoryFileRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    | '/'
-    | '/presse'
-    | '/api/$table'
-    | '/poilus/$id'
-    | '/api/'
-    | '/poilus/'
-    | '/images/necropoles/$commune/$folder/$category/$file'
+    '/' | '/presse' | '/api/$table' | '/poilus/$id' | '/api/' | '/poilus/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/presse'
-    | '/api/$table'
-    | '/poilus/$id'
-    | '/api'
-    | '/poilus'
-    | '/images/necropoles/$commune/$folder/$category/$file'
+  to: '/' | '/presse' | '/api/$table' | '/poilus/$id' | '/api' | '/poilus'
   id:
     | '__root__'
     | '/'
@@ -109,7 +86,6 @@ export interface FileRouteTypes {
     | '/poilus/$id'
     | '/api/'
     | '/poilus/'
-    | '/images/necropoles/$commune/$folder/$category/$file'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,7 +95,6 @@ export interface RootRouteChildren {
   PoilusIdRoute: typeof PoilusIdRoute
   ApiIndexRoute: typeof ApiIndexRoute
   PoilusIndexRoute: typeof PoilusIndexRoute
-  ImagesNecropolesCommuneFolderCategoryFileRoute: typeof ImagesNecropolesCommuneFolderCategoryFileRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -166,13 +141,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PoilusIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/images/necropoles/$commune/$folder/$category/$file': {
-      id: '/images/necropoles/$commune/$folder/$category/$file'
-      path: '/images/necropoles/$commune/$folder/$category/$file'
-      fullPath: '/images/necropoles/$commune/$folder/$category/$file'
-      preLoaderRoute: typeof ImagesNecropolesCommuneFolderCategoryFileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -183,8 +151,6 @@ const rootRouteChildren: RootRouteChildren = {
   PoilusIdRoute: PoilusIdRoute,
   ApiIndexRoute: ApiIndexRoute,
   PoilusIndexRoute: PoilusIndexRoute,
-  ImagesNecropolesCommuneFolderCategoryFileRoute:
-    ImagesNecropolesCommuneFolderCategoryFileRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
