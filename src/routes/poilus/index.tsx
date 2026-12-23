@@ -672,12 +672,13 @@ function PoilusPage() {
   const [error, setError] = useState<string | null>(null);
 
   const options = useMemo(() => {
-    const filterOptions = getFilterOptions();
+    // Options calculées depuis les vraies données (API), pas les exemples statiques
+    const filterOptions = getFilterOptions(all);
     return {
       ...filterOptions,
-      tags: getAllTags(),
+      tags: getAllTags(all),
     } as ReturnType<typeof getFilterOptions> & { tags: string[] };
-  }, []);
+  }, [all]);
 
   useEffect(() => {
     setLoading(true);

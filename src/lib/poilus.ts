@@ -265,9 +265,9 @@ export function getPoiluById(id: string): Poilu | undefined {
   return poilus.find(p => p.id === id);
 }
 
-export function getAllTags(): string[] {
+export function getAllTags(source: Poilu[] = poilus): string[] {
   const tags = new Set<string>();
-  poilus.forEach(p => {
+  source.forEach(p => {
     p.tags.forEach(tag => {
       if (tag !== p.metier) tags.add(tag);
     });
@@ -304,12 +304,12 @@ export function getFilteredTags(searchQuery: string): string[] {
 //   };
 // }
 
-export function getFilterOptions() {
-  const naissanceYears = poilus
+export function getFilterOptions(source: Poilu[] = poilus) {
+  const naissanceYears = source
     .map((p) => parseInt(p.naissance_date, 10))
     .filter((year): year is number => Number.isFinite(year));
 
-  const decesYears = poilus
+  const decesYears = source
     .map((p) => parseInt(p.deces.split("-")[0], 10))
     .filter((year): year is number => Number.isFinite(year));
 
@@ -326,7 +326,7 @@ export function getFilterOptions() {
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const firstNames = Array.from(
-    new Set(poilus.map((poilu) => poilu.nom.split(/\s+/)[0]).filter(Boolean))
+    new Set(source.map((poilu) => poilu.nom.split(/\s+/)[0]).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const lastNames = Array.from(
@@ -341,7 +341,7 @@ export function getFilterOptions() {
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const lieuxNaissance = Array.from(
-    new Set(poilus.map((poilu) => poilu.lieu_naissance).filter(Boolean))
+    new Set(source.map((poilu) => poilu.lieu_naissance).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
     // Liste complète des départements (référentiel), au format « Nom (code) »
@@ -349,42 +349,47 @@ export function getFilterOptions() {
 
 
   const lieuxDeces = Array.from(
-    new Set(poilus.map((poilu) => poilu.lieu).filter(Boolean))
+    new Set(source.map((poilu) => poilu.lieu).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
     const departementsDeces = DEPARTEMENT_LABELS;
 
 
   const monuments = Array.from(
-    new Set(poilus.map((poilu) => poilu.monument_aux_morts).filter(Boolean))
+    new Set(source.map((poilu) => poilu.monument_aux_morts).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const eglises = Array.from(
-    new Set(poilus.map((poilu) => poilu.eglise).filter(Boolean))
+    new Set(source.map((poilu) => poilu.eglise).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const livresOr = Array.from(
-    new Set(poilus.map((poilu) => poilu.livre_or).filter(Boolean))
+    new Set(source.map((poilu) => poilu.livre_or).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const classesService = Array.from(
-    new Set(poilus.map((poilu) => poilu.classe_service).filter(Boolean))
+    new Set(source.map((poilu) => poilu.classe_service).filter(Boolean))
   ).sort((a, b) => Number(a) - Number(b));
 
   const bureauxRecrutement = Array.from(
-    new Set(poilus.map((poilu) => poilu.bureau_recrutement).filter(Boolean))
+    new Set(source.map((poilu) => poilu.bureau_recrutement).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
+  // L'API ne renvoie pas encore le champ decorations : on complète avec les
+  // valeurs de référence pour que le filtre reste utilisable.
   const decorations = Array.from(
-    new Set(poilus.flatMap((poilu) => poilu.decorations).filter(Boolean))
+    new Set([
+      ...source.flatMap((poilu) => poilu.decorations).filter(Boolean),
+      ...poilus.flatMap((poilu) => poilu.decorations).filter(Boolean),
+    ])
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const professions = Array.from(
-    new Set(poilus.map((poilu) => poilu.metier).filter(Boolean))
+    new Set(source.map((poilu) => poilu.metier).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   const lieuxInhumation = Array.from(
-    new Set(poilus.map((poilu) => poilu.lieu_inhumation).filter(Boolean))
+    new Set(source.map((poilu) => poilu.lieu_inhumation).filter(Boolean))
   ).sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
 
   return {
@@ -401,7 +406,7 @@ export function getFilterOptions() {
     },
     lieuxNaissance,
     departementsNaissance,
-    datesDeces: ["1914", "1915", "1916", "1917", "1918"],
+    datesDeces: Array.from(new Set(decesYears.map(String))).sort(),
     lieuxDeces,
     departementsDeces,
     regiments: regimentLabels,
