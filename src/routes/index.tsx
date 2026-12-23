@@ -190,6 +190,13 @@ function Index() {
               >
                 Découvrir les itinéraires
               </a>
+              <a
+                href="/poilus"
+                className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-background/60 px-6 py-3 text-sm font-medium text-primary transition-colors hover:border-primary hover:bg-primary/5"
+              >
+                <span aria-hidden="true">🔍</span>
+                Rechercher les biographies
+              </a>
             </div>
           </div>
           <div className="animate-rise [animation-delay:120ms] md:col-span-5">
