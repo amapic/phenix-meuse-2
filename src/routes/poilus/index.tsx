@@ -19,7 +19,7 @@ export const Route = createFileRoute("/poilus/")({
       {
         name: "description",
         content:
-          "Découvrez les biographies de soldats tombés en Meuse pendant la Première Guerre mondiale. Retrouvez leurs parcours et le lieu où ils reposent.",
+          "Découvrez les biographies de soldats qui ont combattu en Meuse pendant la Première Guerre mondiale. Retrouvez leurs parcours et le lieu où ils reposent.",
       },
     ],
   }),
@@ -162,9 +162,9 @@ function getFieldValueOptions(
   const lists: Record<string, readonly unknown[] | undefined> = {
     "Prénom": options.firstNames,
     "Nom": options.lastNames,
-    "Lieu de naissance": options.lieuxNaissance,
+    "Commune de naissance": options.lieuxNaissance,
     "Département de naissance": options.departementsNaissance,
-    "Lieu de décès": options.lieuxDeces,
+    "Commune de décès": options.lieuxDeces,
     "Département de décès": options.departementsDeces,
     "Régiment": options.regiments,
     "Compagnie / section": options.sections,
@@ -186,9 +186,9 @@ function getAutocompletePlaceholder(label: string) {
   const examples: Record<string, string> = {
     "Prénom": "Ex : Jean, Louis",
     "Nom": "Ex : Martin, Dubois",
-    "Lieu de naissance": "Ex : Lyon, Paris",
+    "Commune de naissance": "Ex : Lyon, Paris",
     "Département de naissance": "Ex : Meuse, Nord",
-    "Lieu de décès": "Ex : Verdun, Saint-Mihiel",
+    "Commune de décès": "Ex : Verdun, Saint-Mihiel",
     "Département de décès": "Ex : Meuse, Moselle",
     "Monument aux morts": "Ex : Place de la mairie",
     "Église": "Ex : Église Saint-Martin",
@@ -293,6 +293,118 @@ function FreeAutocompleteField({
               items={matches.map((option) => ({ key: option, label: option }))}
               activeIndex={activeIndex}
               onSelect={commit}
+              onHover={setActiveIndex}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Champ multi-valeurs avec puces supprimables (×) — ex : Décorations. */
+function MultiSelectField({
+  label,
+  values,
+  onChange,
+  options,
+}: {
+  label: string;
+  values: string[];
+  onChange: (values: string[]) => void;
+  options: string[];
+}) {
+  const [inputValue, setInputValue] = useState("");
+  const [open, setOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  const query = inputValue.trim().toLowerCase();
+  const matches = options
+    .filter((option) => option.toLowerCase().includes(query))
+    .filter((option) => !values.some((v) => v.toLowerCase() === option.toLowerCase()))
+    .slice(0, 8);
+
+  const add = (next: string) => {
+    const cleaned = next.trim();
+    if (!cleaned) return;
+    if (!values.some((v) => v.toLowerCase() === cleaned.toLowerCase())) {
+      onChange([...values, cleaned]);
+    }
+    setInputValue("");
+    setOpen(false);
+    setActiveIndex(-1);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setOpen(true);
+      setActiveIndex((prev) => Math.min(prev + 1, matches.length - 1));
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setActiveIndex((prev) => Math.max(prev - 1, -1));
+    } else if (event.key === "Escape") {
+      setOpen(false);
+      setActiveIndex(-1);
+    } else if (event.key === "Enter" || event.key === ",") {
+      event.preventDefault();
+      add(open && activeIndex >= 0 ? matches[activeIndex] : inputValue);
+    } else if (event.key === "Backspace" && inputValue === "" && values.length > 0) {
+      event.preventDefault();
+      onChange(values.slice(0, -1));
+    }
+  };
+
+  return (
+    <div className="block space-y-2">
+      <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-muted">
+        {label}
+      </span>
+      <div className="relative">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-border bg-background px-2 py-1.5 focus-within:ring-2 focus:ring-primary/50">
+          {values.map((value) => (
+            <span
+              key={value}
+              className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary"
+            >
+              {value}
+              <button
+                type="button"
+                aria-label={`Retirer ${value}`}
+                onClick={() => onChange(values.filter((v) => v !== value))}
+                className="ml-0.5 rounded-full text-primary/70 transition-colors hover:text-primary"
+              >
+                ✕
+              </button>
+            </span>
+          ))}
+          <input
+            type="text"
+            value={inputValue}
+            placeholder={values.length === 0 ? getAutocompletePlaceholder(label) : "Ajouter…"}
+            onChange={(event) => {
+              setInputValue(event.target.value);
+              setOpen(true);
+              setActiveIndex(-1);
+            }}
+            onFocus={() => setOpen(true)}
+            onBlur={() => {
+              setOpen(false);
+              setActiveIndex(-1);
+            }}
+            onKeyDown={handleKeyDown}
+            role="combobox"
+            aria-label={label}
+            aria-expanded={open && matches.length > 0}
+            className="min-w-28 flex-1 border-0 bg-transparent px-1 py-1 text-sm text-foreground placeholder:text-muted focus:outline-none"
+          />
+        </div>
+        {open && matches.length > 0 && (
+          <div className="absolute left-0 right-0 top-full z-50 mt-1">
+            <SuggestionList
+              items={matches.map((option) => ({ key: option, label: option }))}
+              activeIndex={activeIndex}
+              onSelect={add}
               onHover={setActiveIndex}
             />
           </div>
@@ -466,11 +578,11 @@ function getChipSuggestions(value: string, options: ReturnType<typeof getFilterO
   }
 
   if (options.lieuxNaissance.some((option) => option.toLowerCase() === lower)) {
-    suggestions.add("Lieu de naissance");
+    suggestions.add("Commune de naissance");
   }
 
   if (options.lieuxDeces.some((option) => option.toLowerCase() === lower)) {
-    suggestions.add("Lieu de décès");
+    suggestions.add("Commune de décès");
   }
 
   if (options.regiments.some((option) => option.toLowerCase() === lower)) {
@@ -505,10 +617,10 @@ function getSearchSuggestions(query: string, options: ReturnType<typeof getFilte
     "Prénom",
     "Nom",
     "Date de naissance",
-    "Lieu de naissance",
+    "Commune de naissance",
     "Département de naissance",
     "Date de décès",
-    "Lieu de décès",
+    "Commune de décès",
     "Département de décès",
     "Régiment",
     "Compagnie / section",
@@ -780,6 +892,18 @@ function PoilusPage() {
           </a>
           <div className="flex items-center gap-3">
             <a
+              href="/poilus"
+              className="hidden rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20 md:inline-block"
+            >
+              Annuaire
+            </a>
+            <a
+              href="/presse"
+              className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-foreground md:inline-block"
+            >
+              Presse
+            </a>
+            <a
               href="/"
               className="hidden rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/90 md:inline-block"
             >
@@ -799,7 +923,8 @@ function PoilusPage() {
             <em className="font-medium text-primary italic">des poilus</em>
           </h1>
           <p className="mt-8 max-w-[46ch] text-lg leading-relaxed text-foreground/80 text-pretty">
-            Retrouvez les parcours de soldats tombés en Meuse. Leurs noms, leurs vies,
+            Retrouvez les parcours de soldats qui ont combattu en Meuse — tous ne
+            sont pas tombés ici, mais ils ont combattu ici. Leurs noms, leurs vies,
             et les lieux où ils reposent à jamais.
           </p>
         </div>
@@ -1059,7 +1184,7 @@ function PoilusPage() {
                                             onChange={(start, end) => setMonths("naissance", start, end)}
                                           />
                     <FreeAutocompleteField
-                      label="Lieu de naissance"
+                      label="Commune de naissance"
                       value={filters.lieuNaissance ?? ""}
                       onChange={(value) => updateFilter("lieuNaissance", value)}
                       options={options.lieuxNaissance}
@@ -1090,7 +1215,7 @@ function PoilusPage() {
                                             onChange={(start, end) => setMonths("deces", start, end)}
                                           />
                     <FreeAutocompleteField
-                      label="Lieu de décès"
+                      label="Commune de décès"
                       value={filters.lieuDeces ?? ""}
                       onChange={(value) => updateFilter("lieuDeces", value)}
                       options={options.lieuxDeces}
@@ -1156,10 +1281,10 @@ function PoilusPage() {
                         onChange={(value) => updateFilter("bureauRecrutement", value)}
                         options={options.bureauxRecrutement}
                       />
-                      <FreeAutocompleteField
+                      <MultiSelectField
                         label="Décoration(s)"
-                        value={filters.decorations ?? ""}
-                        onChange={(value) => updateFilter("decorations", value)}
+                        values={(filters.decorations ?? "").split(",").map((v) => v.trim()).filter(Boolean)}
+                        onChange={(values) => updateFilter("decorations", values.length ? values.join(", ") : undefined)}
                         options={options.decorations}
                       />
                     </div>

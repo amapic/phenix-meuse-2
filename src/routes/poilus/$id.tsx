@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { fetchPoilus, fetchPoiluById, type Poilu } from "../../lib/poilus";
 import { Markdown } from "../../components/markdown";
+import { MediaGallery, findPortraitUrl } from "../../components/media-gallery";
 
 export const Route = createFileRoute("/poilus/$id")({
   head: () => ({
@@ -99,6 +100,9 @@ function PoiluDetailPage() {
   const yearOfDeath = poilu.deces.split("-")[0];
   const yearOfBirth = poilu.naissance?.toString() ?? "—";
 
+  // Portrait : photo de l'API, sinon photo de la galerie du soldat si elle existe
+  const portraitUrl = poilu.photo || findPortraitUrl(poilu);
+
   // Find other poilus (excluding current one) for "discover more" section
   const otherPoilus = poilus.filter(p => p.id !== poilu.id).slice(0, 3);
 
@@ -121,6 +125,18 @@ function PoiluDetailPage() {
           <div className="flex items-center gap-3">
             <a
               href="/poilus"
+              className="hidden rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary transition-colors hover:bg-primary/20 md:inline-block"
+            >
+              Annuaire
+            </a>
+            <a
+              href="/presse"
+              className="hidden rounded-full px-4 py-2 text-sm font-medium text-foreground/80 transition-colors hover:text-foreground md:inline-block"
+            >
+              Presse
+            </a>
+            <a
+              href="/poilus"
               className="hidden rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background transition-colors hover:bg-foreground/90 md:inline-block"
             >
               Retour à l'annuaire
@@ -141,9 +157,9 @@ function PoiluDetailPage() {
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
           <div className="animate-rise md:order-2">
             <div className="aspect-square overflow-hidden rounded-3xl bg-muted">
-              {poilu.photo ? (
+              {portraitUrl ? (
                 <img
-                  src={poilu.photo}
+                  src={portraitUrl}
                   alt={`Portrait de ${poilu.nom}`}
                   className="h-full w-full object-cover grayscale sepia-[.25]"
                 />
@@ -236,6 +252,9 @@ function PoiluDetailPage() {
         </article>
       </section>
 
+      {/* Galerie photos & documents */}
+      <MediaGallery poilu={poilu} />
+
       {/* Discover More */}
       <section className="mx-auto max-w-6xl px-4 py-16">
         <div className="border-t border-border pt-12">
@@ -250,22 +269,25 @@ function PoiluDetailPage() {
                 className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-all hover:shadow-lg hover:-translate-y-1"
               >
                 <div className="h-32 w-full overflow-hidden bg-muted">
-                  {other.photo ? (
-                    <img
-                      src={other.photo}
-                      alt={`Portrait de ${other.nom}`}
-                      className="h-full w-full object-cover grayscale sepia-[.25] transition-all group-hover:grayscale-0"
-                    />
-                  ) : (
-                    <div
-                      className="h-full w-full flex items-center justify-center text-lg font-mono text-white font-semibold"
-                      style={{
-                        background: `linear-gradient(135deg, hsl(${((other.nom.charCodeAt(0) * 31) % 360)}, 60%, 45%), hsl(${((other.nom.charCodeAt(0) * 31) % 360)}, 60%, 35%))`,
-                      }}
-                    >
-                      {other.nom.charAt(0)}
-                    </div>
-                  )}
+                  {(() => {
+                    const url = other.photo || findPortraitUrl(other);
+                    return url ? (
+                      <img
+                        src={url}
+                        alt={`Portrait de ${other.nom}`}
+                        className="h-full w-full object-cover grayscale sepia-[.25] transition-all group-hover:grayscale-0"
+                      />
+                    ) : (
+                      <div
+                        className="h-full w-full flex items-center justify-center text-lg font-mono text-white font-semibold"
+                        style={{
+                          background: `linear-gradient(135deg, hsl(${((other.nom.charCodeAt(0) * 31) % 360)}, 60%, 45%), hsl(${((other.nom.charCodeAt(0) * 31) % 360)}, 60%, 35%))`,
+                        }}
+                      >
+                        {other.nom.charAt(0)}
+                      </div>
+                    );
+                  })()}
                 </div>
                 <div className="flex-1 p-3">
                   <p className="font-display font-semibold text-foreground text-sm">{other.nom}</p>

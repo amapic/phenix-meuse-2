@@ -558,7 +558,13 @@ export function searchPoilus(
     const matchesLivreDor = !filters?.livreDor || p.livre_or.toLowerCase() === filters.livreDor.toLowerCase();
     const matchesClasseService = !filters?.classeService || p.classe_service === filters.classeService;
     const matchesBureau = !filters?.bureauRecrutement || p.bureau_recrutement.toLowerCase() === filters.bureauRecrutement.toLowerCase();
-    const matchesDecorations = !filters?.decorations || p.decorations.some((value) => value.toLowerCase() === filters.decorations?.toLowerCase());
+    const selectedDecorations = (filters?.decorations ?? "")
+      .split(",")
+      .map((value) => value.trim().toLowerCase())
+      .filter(Boolean);
+    const matchesDecorations =
+      selectedDecorations.length === 0 ||
+      p.decorations.some((value) => selectedDecorations.includes(value.toLowerCase()));
     const matchesProfession = !filters?.profession || p.metier.toLowerCase() === filters.profession.toLowerCase();
     const matchesLieuInhumation = !filters?.lieuInhumation || p.lieu_inhumation.toLowerCase() === filters.lieuInhumation.toLowerCase();
     const matchesMotifDeces = !filters?.motifDeces || p.motif_deces.toLowerCase() === filters.motifDeces.toLowerCase();

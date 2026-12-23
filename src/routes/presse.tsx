@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { pressArticles, type PressArticle } from "../lib/presse-data";
+import { Lightbox } from "../components/media-gallery";
 
 export const Route = createFileRoute("/presse")({
   head: () => ({
@@ -25,13 +27,18 @@ function Monogram() {
   );
 }
 
-function PressCard({ article }: { article: PressArticle }) {
+function PressCard({
+  article,
+  onOpen,
+}: {
+  article: PressArticle;
+  onOpen: () => void;
+}) {
   return (
-    <a
-      href={article.file}
-      target="_blank"
-      rel="noreferrer"
-      className="glass-soft group flex flex-col overflow-hidden rounded-2xl border border-border transition-all hover:shadow-lg hover:-translate-y-1"
+    <button
+      type="button"
+      onClick={onOpen}
+      className="glass-soft group flex flex-col overflow-hidden rounded-2xl border border-border text-left transition-all hover:shadow-lg hover:-translate-y-1"
     >
       <div className="h-64 w-full overflow-hidden bg-muted">
         {article.pdf ? (
@@ -59,11 +66,14 @@ function PressCard({ article }: { article: PressArticle }) {
         </p>
         {article.date && <p className="text-xs text-muted">{article.date}</p>}
       </div>
-    </a>
+    </button>
   );
 }
 
 function Presse() {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  const lightboxArticles = pressArticles.filter((a) => !a.pdf);
+
   return (
     <div className="min-h-screen bg-frost font-body text-foreground antialiased">
       <header className="sticky top-0 z-40 px-4 pt-4">
@@ -103,9 +113,31 @@ function Presse() {
         </p>
         <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {pressArticles.map((article) => (
-            <PressCard key={article.file} article={article} />
+            <PressCard
+              key={article.file}
+              article={article}
+              onOpen={() => {
+                if (article.pdf) {
+                  window.open(article.file, "_blank", "noreferrer");
+                } else {
+                  setOpenIndex(lightboxArticles.indexOf(article));
+                }
+              }}
+            />
           ))}
         </div>
+        {openIndex !== null && (
+          <Lightbox
+            items={lightboxArticles.map((a) => ({ url: a.file, name: a.title }))}
+            index={openIndex}
+            onClose={() => setOpenIndex(null)}
+            onNavigate={(delta) =>
+              setOpenIndex((i) =>
+                i === null ? null : (i + delta + lightboxArticles.length) % lightboxArticles.length,
+              )
+            }
+          />
+        )}
       </main>
     </div>
   );
