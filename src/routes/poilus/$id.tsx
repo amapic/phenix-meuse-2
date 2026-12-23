@@ -43,24 +43,6 @@ function NotFound() {
   );
 }
 
-function PlaceholderAvatar({ name }: { name: string }) {
-  let h = 0;
-  for (let i = 0; i < name.length; i++) {
-    h = (h * 31 + name.charCodeAt(i)) % 360;
-  }
-  
-  return (
-    <div
-      className="h-full w-full flex items-center justify-center text-4xl font-mono text-white font-semibold"
-      style={{
-        background: `linear-gradient(135deg, hsl(${h}, 60%, 45%), hsl(${h}, 60%, 35%))`,
-      }}
-    >
-      {name.charAt(0)}
-    </div>
-  );
-}
-
 function Monogram() {
   return (
     <div className="grid size-8 place-items-center rounded-full bg-primary/90">
@@ -180,22 +162,22 @@ function PoiluDetailPage() {
       {/* Hero Section */}
       <section className="mx-auto max-w-6xl px-4 py-12">
         <div className="grid gap-8 md:grid-cols-2 md:items-start">
-          <div className="animate-rise md:order-2">
-            <div className="aspect-square overflow-hidden rounded-3xl bg-muted">
-              {portraitUrl ? (
+          {/* Portrait : affiché seulement s'il existe — sans image, le texte
+              reste en place (la colonne de droite est simplement vide) */}
+          {portraitUrl && (
+            <div className="animate-rise md:order-2">
+              <div className="aspect-square overflow-hidden rounded-3xl bg-muted">
                 <img
                   src={portraitUrl}
                   alt={`Portrait de ${poilu.nom}`}
                   className="h-full w-full object-cover grayscale sepia-[.25]"
                 />
-              ) : (
-                <PlaceholderAvatar name={poilu.nom} />
-              )}
+              </div>
+              <p className="mt-3 text-xs text-muted">
+                Portrait de {poilu.nom}
+              </p>
             </div>
-            <p className="mt-3 text-xs text-muted">
-              Portrait de {poilu.nom}
-            </p>
-          </div>
+          )}
 
           <div className="animate-rise md:order-1 [animation-delay:120ms]">
             <h1 className="font-display text-5xl leading-tight font-semibold tracking-tight">
