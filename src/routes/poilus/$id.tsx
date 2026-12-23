@@ -103,6 +103,27 @@ function PoiluDetailPage() {
   // Portrait : photo de l'API, sinon photo de la galerie du soldat si elle existe
   const portraitUrl = poilu.photo || findPortraitUrl(poilu);
 
+  // La base duplique parfois la bio : resume identique (ou contenu) dans une
+  // section. On affiche alors une seule fois le plus complet des deux —
+  // la déduplication définitive se fera côté base de données.
+  const resumeText = (poilu.resume ?? "").trim();
+  const sections: [string, string][] = poilu.sections.map(([title, body]) => {
+    const bodyText = (body ?? "").trim();
+    const duplicate =
+      resumeText &&
+      (bodyText === resumeText || bodyText.includes(resumeText) || resumeText.includes(bodyText));
+    if (duplicate && resumeText.length > bodyText.length) {
+      return [title, poilu.resume];
+    }
+    return [title, body];
+  });
+  const resumeDuplicated =
+    resumeText.length > 0 &&
+    sections.some(([, body]) => {
+      const bodyText = (body ?? "").trim();
+      return bodyText === resumeText || bodyText.includes(resumeText) || resumeText.includes(bodyText);
+    });
+
   // Find other poilus (excluding current one) for "discover more" section
   const otherPoilus = poilus.filter(p => p.id !== poilu.id).slice(0, 3);
 
@@ -176,9 +197,11 @@ function PoiluDetailPage() {
             <h1 className="font-display text-5xl leading-tight font-semibold tracking-tight">
               {poilu.nom}
             </h1>
-            <div className="mt-6 text-lg text-foreground/80 text-pretty max-w-[50ch] [&_h3]:text-base">
-              <Markdown text={poilu.resume} />
-            </div>
+            {!resumeDuplicated && (
+              <div className="mt-6 text-lg text-foreground/80 text-pretty max-w-[50ch] [&_h3]:text-base">
+                <Markdown text={poilu.resume} />
+              </div>
+            )}
 
             {poilu.tags.length > 0 && (
               <div className="mt-6 flex flex-wrap gap-2">
@@ -221,7 +244,7 @@ function PoiluDetailPage() {
       {/* Content Section */}
       <section className="mx-auto max-w-3xl px-4 py-12">
         <article className="space-y-8">
-          {poilu.sections.map((section, idx) => (
+          {sections.map((section, idx) => (
             <div key={idx}>
               <h2 className="font-display text-2xl font-semibold tracking-tight">
                 {section[0]}
